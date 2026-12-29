@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Current vs Proposal — Galería Visual</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral-950 text-white font-sans antialiased selection:bg-white selection:text-black overflow-x-hidden">
+
+    <!-- Barra superior fija (sticky) con los dos botones centrados -->
+    <header class="sticky top-0 z-50 w-full bg-neutral-950/85 backdrop-blur-md border-b border-white/10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-center">
+            <!-- Contenedor tipo píldora para los botones -->
+            <nav aria-label="Selector de vista" class="inline-flex items-center p-1 rounded-full bg-neutral-900 border border-white/15 shadow-lg">
+                <button 
+                    id="btn-current" 
+                    type="button"
+                    onclick="switchView('current')"
+                    aria-pressed="true"
+                    class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold tracking-widest uppercase transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/40 bg-white text-neutral-950 shadow-md cursor-pointer">
+                    CURRENT
+                </button>
+                <button 
+                    id="btn-proposal" 
+                    type="button"
+                    onclick="switchView('proposal')"
+                    aria-pressed="false"
+                    class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold tracking-widest uppercase transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/40 text-neutral-400 hover:text-white cursor-pointer">
+                    PROPOSAL
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenedor principal de las galerías con espacio en blanco entre cada imagen -->
+    <main id="gallery-container" class="w-full bg-white py-6 sm:py-10">
+        <!-- Las imágenes se renderizan dinámicamente aquí -->
+    </main>
+
+    <!-- Pie de página minimalista -->
+    <footer class="w-full py-8 px-4 bg-neutral-950 border-t border-white/10 text-center text-neutral-500 text-xs tracking-wider uppercase">
+        <p id="footer-status">Visualizando: Estado Actual (CURRENT) — 9 Láminas</p>
+    </footer>
+
+    <script>
+        // Colección de imágenes para "CURRENT"
+        const currentImages = [
+            { url: "403412_MAIN.jpg", alt: "Current — Lámina 1" },
+            { url: "403412_DE_PT01.jpg", alt: "Current — Lámina 2" },
+            { url: "403412_DE_PT02.jpg", alt: "Current — Lámina 3" },
+            { url: "403412_DE_PT03.jpg", alt: "Current — Lámina 4" },
+            { url: "403412_DE_PT04.jpg", alt: "Current — Lámina 5" },
+            { url: "403412_DE_PT05.jpg", alt: "Current — Lámina 6" },
+            { url: "403412_DE_PT06.jpg", alt: "Current — Lámina 7" },
+            { url: "403412_DE_PT07.jpg", alt: "Current — Lámina 8" },
+            { url: "403412_DE_PT08.jpg", alt: "Current — Lámina 9" }
+        ];
+
+        // Colección de imágenes para "PROPOSAL"
+        const proposalImages = [
+            { url: "406455_MAIN.jpg", alt: "Proposal — Lámina 1" },
+            { url: "406455_DE_PT02.jpg", alt: "Proposal — Lámina 2" },
+            { url: "406455_DE_PT03.jpg", alt: "Proposal — Lámina 3" },
+            { url: "406455_DE_PT04.jpg", alt: "Proposal — Lámina 4" },
+            { url: "406455_DE_PT05.jpg", alt: "Proposal — Lámina 5" },
+            { url: "406455_DE_PT06.jpg", alt: "Proposal — Lámina 6" },
+            { url: "406455_DE_PT07.jpg", alt: "Proposal — Lámina 7" },
+            { url: "406455_DE_PT08.jpg", alt: "Proposal — Lámina 8" },
+            { url: "406455_DE_PT09.jpg", alt: "Proposal — Lámina 9" }
+        ];
+
+        let activeTab = 'current';
+
+        /**
+         * Renderiza las imágenes apiladas verticalmente con espacio en blanco entre cada una.
+         * @param {string} view - 'current' o 'proposal'
+         */
+        function renderGallery(view) {
+            const container = document.getElementById('gallery-container');
+            const images = view === 'current' ? currentImages : proposalImages;
+            const badgeLabel = view === 'current' ? 'CURRENT' : 'PROPOSAL';
+            const totalCount = String(images.length).padStart(2, '0');
+
+            container.innerHTML = '';
+
+            // Bloque vertical con espacio en blanco (bg-white + gap) entre cada imagen
+            const stack = document.createElement('div');
+            stack.className = 'flex flex-col w-full bg-white gap-6 sm:gap-10';
+
+            images.forEach((item, index) => {
+                const figure = document.createElement('figure');
+                figure.className = 'relative w-full overflow-hidden bg-neutral-900 group';
+
+                const img = document.createElement('img');
+                img.src = item.url;
+                img.alt = item.alt || `${badgeLabel} — Lámina ${index + 1}`;
+                img.className = 'block w-full h-auto object-cover transition-opacity duration-500 opacity-0';
+                img.loading = index < 2 ? 'eager' : 'lazy';
+
+                img.onload = function() {
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                };
+
+                img.onerror = function() {
+                    this.onerror = null;
+                    this.src = `https://placehold.co/1920x1080/171717/ededed?text=${badgeLabel}+-+Imagen+0${index + 1}`;
+                    this.classList.remove('opacity-0');
+                    this.classList.add('opacity-100');
+                };
+
+                const caption = document.createElement('figcaption');
+                caption.className = 'pointer-events-none absolute bottom-3 left-3 sm:bottom-5 sm:left-5 px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-sm text-white/90 text-[11px] sm:text-xs font-medium tracking-wider uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-300';
+                caption.textContent = `${badgeLabel} · 0${index + 1} / ${totalCount}`;
+
+                figure.appendChild(img);
+                figure.appendChild(caption);
+                stack.appendChild(figure);
+            });
+
+            container.appendChild(stack);
+        }
+
+        /**
+         * Alterna entre las vistas 'current' y 'proposal'.
+         * @param {string} view - 'current' o 'proposal'
+         */
+        function switchView(view) {
+            if (activeTab === view) return;
+            activeTab = view;
+
+            const btnCurrent = document.getElementById('btn-current');
+            const btnProposal = document.getElementById('btn-proposal');
+            const footerStatus = document.getElementById('footer-status');
+
+            const activeClasses = ['bg-white', 'text-neutral-950', 'shadow-md'];
+            const inactiveClasses = ['text-neutral-400', 'hover:text-white', 'bg-transparent'];
+
+            if (view === 'current') {
+                btnCurrent.classList.add(...activeClasses);
+                btnCurrent.classList.remove(...inactiveClasses);
+                btnCurrent.setAttribute('aria-pressed', 'true');
+
+                btnProposal.classList.remove(...activeClasses);
+                btnProposal.classList.add(...inactiveClasses);
+                btnProposal.setAttribute('aria-pressed', 'false');
+
+                footerStatus.textContent = `Visualizando: Estado Actual (CURRENT) — ${currentImages.length} Láminas`;
+            } else {
+                btnProposal.classList.add(...activeClasses);
+                btnProposal.classList.remove(...inactiveClasses);
+                btnProposal.setAttribute('aria-pressed', 'true');
+
+                btnCurrent.classList.remove(...activeClasses);
+                btnCurrent.classList.add(...inactiveClasses);
+                btnCurrent.setAttribute('aria-pressed', 'false');
+
+                footerStatus.textContent = `Visualizando: Propuesta de Diseño (PROPOSAL) — ${proposalImages.length} Láminas`;
+            }
+
+            renderGallery(view);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGallery('current');
+        });
+    </script>
+</body>
+</html>
